@@ -352,7 +352,7 @@
 
   // ---------- 목소리 고르기 창 ----------
   var CSS = ':host{all:initial}dialog{box-sizing:border-box;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:18px 16px 16px;background:#fff7ec;color:#2a1a1f;font:16px/1.4 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;box-shadow:0 12px 40px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(20,10,14,.55)}h2{font-size:20px;margin:0 0 2px}p{margin:0 0 12px;color:#6d5a55;font-size:14px}h3{font-size:15px;margin:14px 0 6px}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #c0392f;outline-offset:1px}.v{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 6px;padding:8px 14px;text-align:left;background:#fff;border:2px solid #e4d3bb;border-radius:12px}.v b{font-size:17px}.v span{color:#6d5a55;font-size:14px;margin-left:6px}.v i{font-style:normal;font-size:14px;color:#c0392f;white-space:nowrap}.v[aria-checked=true],.s button[aria-checked=true]{border-color:#c0392f;background:#ffe9dc}.s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.s button{min-height:44px;background:#fff;border:2px solid #e4d3bb;border-radius:12px;font-size:15px;padding:4px}.x{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:#c0392f;color:#fff;font-weight:700}@media(max-height:460px){dialog{width:min(640px,calc(100vw - 24px));padding:10px 14px}p{margin-bottom:6px}.v{min-height:44px;padding:4px 14px}.s button{min-height:40px}.x{margin-top:8px;min-height:42px;position:sticky;bottom:0}#vs{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}h3{margin-top:6px}}';
-  var dlg = null;
+  var dlg = null, turn = null;
   function nameOf() {
     var v = list.filter(function (x) { return x[0] === cur; })[0];
     return v ? v[2] : '';
@@ -363,6 +363,8 @@
   function build() {
     var host = document.createElement('div');
     var root = host.attachShadow({ mode: 'open' });
+    // 세로로 든 휴대폰에서 옆으로 누운 게임(html.turned): 고르는 창도 같이 눕힘
+    CSS += ':host(.t) dialog{position:fixed;inset:auto;left:50%;top:50%;margin:0;max-width:none;width:min(640px,calc(100dvh - 24px));max-height:calc(100vw - 20px);padding:10px 14px;transform:translate(-50%,-50%) rotate(90deg)}:host(.t) p{margin-bottom:6px}:host(.t) #vs{display:grid;grid-template-columns:1fr 1fr;gap:6px}:host(.t) .v{min-height:44px;margin:0;padding:4px 14px}:host(.t) .s button{min-height:40px}:host(.t) .x{margin-top:8px;min-height:42px;position:sticky;bottom:0}';
     root.innerHTML = '<style>' + CSS + '</style><dialog aria-labelledby="t"><h2 id="t">중국어 목소리</h2><p>누르면 바로 들려요. 마음에 드는 목소리를 골라요.</p><div id="vs" role="radiogroup" aria-label="목소리"></div><h3>읽는 속도</h3><div class="s" role="radiogroup" aria-label="읽는 속도"></div><button class="x">다 골랐어요</button></dialog>';
     dlg = root.querySelector('dialog');
     // 게임이 키보드·터치를 가로채지 않게
@@ -414,11 +416,14 @@
     dlg.addEventListener('close', function () { pv++; if (!job) { off(); el.pause(); } });
     draw();
     document.body.append(host);
+    turn = function () { host.classList.toggle('t', document.documentElement.classList.contains('turned')); };
+    turn();
+    addEventListener('resize', function () { setTimeout(turn, 80); });
   }
   function open() {
     if (!list.length) return;
     if (!dlg) build();
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) turn(), dlg.showModal();
   }
 
   // ---------- 게임마다 설정 창에 「중국어 목소리」 버튼 넣기 ----------

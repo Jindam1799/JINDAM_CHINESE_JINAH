@@ -1,0 +1,17 @@
+{
+ "voices": [
+  ["zh-CN-XiaoxiaoNeural", "샤오샤오 晓晓", "여자 · 지금 설정"],
+  ["zh-CN-XiaoyiNeural", "샤오이 晓伊", "여자"],
+  ["zh-CN-XiaoshuangNeural", "샤오솽 晓双", "어린이"],
+  ["zh-CN-YunxiNeural", "윈시 云希", "남자"],
+  ["zh-CN-YunjianNeural", "윈젠 云健", "남자"]
+ ],
+ "texts": [
+  ["学校", "xuéxiào", "학교"],
+  ["图书馆", "túshūguǎn", "도서관"],
+  ["你在哪里？", "Nǐ zài nǎlǐ?", "너는 어디에 있니?"],
+  ["我的生日是五月八号。", "Wǒ de shēngrì shì wǔ yuè bā hào.", "내 생일은 5월 8일이에요."],
+  ["提高汉语水平", "tígāo Hànyǔ shuǐpíng", "중국어 실력을 높이다"],
+  ["你好！我们一起去冒险吧。", "Nǐ hǎo! Wǒmen yìqǐ qù màoxiǎn ba.", "안녕! 우리 같이 모험을 떠나자."]
+ ]
+}

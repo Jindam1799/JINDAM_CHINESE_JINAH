@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>중국어 목소리 고르기</title>
+<style>
+:root{--ink:#2a1a1f;--paper:#fff7ec;--line:#e4d3bb;--red:#c0392f;--gold:#f2c14e;--mute:#6d5a55}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}h1{font-size:24px;margin:0 0 4px}p{margin:0 0 16px;color:var(--mute)}
+#msg{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;color:var(--ink)}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+h2{font-size:18px;margin:0;display:inline}.s{color:var(--mute);font-size:14px;margin-left:6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.top>div{min-width:0}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff}
+button:focus-visible{outline:3px solid var(--red)}
+.all{background:var(--red);color:#fff;border-color:var(--red);padding:9px 14px;flex:none}
+.t{display:block;width:100%;text-align:left;padding:9px 12px;margin-top:6px}.t b{font-size:19px;font-weight:600}.t small{display:block;color:var(--mute);font-size:13px}
+.t.on{background:var(--gold);border-color:var(--ink)}
+</style></head><body><main>
+<h1>중국어 목소리 고르기</h1><p>같은 글을 5개 목소리로 읽어요. 글을 누르면 하나씩, 「이어 듣기」는 차례로 나와요.</p>
+<div id="msg" hidden></div><div id="v"></div></main>
+<script>
+const A=new Audio();let run=0;const $=s=>document.querySelector(s);
+fetch('list.json').then(r=>r.json()).then(async L=>{
+  const ok=await Promise.all(L.voices.map(v=>fetch(v[0]+'/0.mp3',{method:'HEAD'}).then(r=>r.ok).catch(()=>false)));
+  if(!ok.some(Boolean)){$('#msg').hidden=false;$('#msg').textContent='아직 소리가 없어요. GitHub에 Azure 키를 넣고 「목소리 샘플 만들기」를 실행해 주세요.';return}
+  L.voices.forEach((v,vi)=>{if(!ok[vi])return;
+    const s=document.createElement('section');s.innerHTML='<div class="top"><div><h2></h2><span class="s"></span></div><button class="all">이어 듣기</button></div>';
+    s.querySelector('h2').textContent=v[1];s.querySelector('.s').textContent=v[2];
+    const bs=L.texts.map((t,i)=>{const b=document.createElement('button');b.className='t';b.innerHTML='<b lang="zh-CN"></b><small></small>';b.children[0].textContent=t[0];b.children[1].textContent=t[1]+' · '+t[2];b.onclick=()=>play([[b,v[0],i]]);s.append(b);return b});
+    s.querySelector('.all').onclick=()=>play(bs.map((b,i)=>[b,v[0],i]));$('#v').append(s)});
+});
+function play(q){const me=++run;let i=0;const step=()=>{document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));if(me!==run||i>=q.length)return;
+  const [b,v,n]=q[i++];b.classList.add('on');A.src=v+'/'+n+'.mp3';A.onended=()=>setTimeout(()=>{if(me===run)step()},350);A.onerror=()=>{if(me===run)step()};A.play().catch(()=>{})};step()}
+</script></body></html>

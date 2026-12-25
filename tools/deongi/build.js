@@ -99,5 +99,12 @@ const ICON = {
   for (const [k, g, f] of J) { for (const n in f) await shot(ICON[k](), f[n], G(g, n)); await shot(ICON[k](k === 'jump' ? 112 : 112), 192, path.resolve(__dirname, '../../icons', k + '.png')); }
   await shot(ICON.puzzle(0), 180, G('jindam_block_puzzle', 'icons/apple-touch-icon.png'), false); await shot(ICON.jump(0), 180, G('jindam_jump', 'apple-touch-icon.png'), false);
   await shot(`<div style="width:512px;height:512px;background:#FFE7E2">${ICON.puzzle(0).replace('width="512" height="512"', 'width="410" height="410" style="width:410px;height:410px;position:absolute;left:51px;top:51px"')}</div>`, 512, G('jindam_block_puzzle', 'icons/icon-maskable-512.png'), false);
-  await b.close(); console.log('덩이 디자인을 넣었어요');
+  await b.close(); // 덩어리훈련 3편: 고래·병아리·여우 옆의 작은 덩이 (운동 머리띠). mascot.js 안의 구역을 바꿈
+for (const g of ['idiom_book_57d6d9-', 'jodongsa_book_h5_4394ff', 'speakinghabits_book_ff9800']) {
+  const p = G(g, 'mascot.js'), D = {};
+  for (const [k, mood, limbs] of [['idle', 'normal', 'wave'], ['happy', 'happy', 'up'], ['sad', 'sad', 'down']]) D[k] = deongi({ style: 'flat', hat: 'band', mood, limbs, ink: '#3b2a2a', sw: 3.4 });
+  const s = fs.readFileSync(p, 'utf8'), n = s.replace(/\/\* 덩이 시작 \*\/[\s\S]*?\/\* 덩이 끝 \*\//, () => `/* 덩이 시작 */ ${JSON.stringify(D)} /* 덩이 끝 */`);
+  fs.writeFileSync(p, n);
+}
+console.log('덩이 디자인을 넣었어요');
 })();

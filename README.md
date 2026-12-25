@@ -18,6 +18,7 @@
 
 ## 진담 공용 중국어 음성 `voice/`
 - 모든 진담 게임이 같이 쓰는 소리 창고. 게임 `<head>`에 `jindam-voice.js` 한 줄만 넣으면 됨 (소리가 없는 글은 원래 방식으로 읽음)
-- 만들기: Settings → Secrets and variables → Actions 에 `AZURE_KEY`, `AZURE_REGION` → Actions 탭 「진담 음성 만들기」 실행. 이미 만든 것은 건너뜀
+- 목소리 5개(샤오샤오·윈시·샤오이·샤오솽·윈젠, `voice/voices.json`). 게임 설정의 「중국어 목소리」 버튼에서 고름. 버튼은 소리를 만든 뒤에 나타남
+- 만들기: 맥 터미널에서 `curl -fsSL https://raw.githubusercontent.com/Jindam1799/JINDAM_CHINESE_JINAH/main/voice/tools/mac.py -o /tmp/jindam_voice.py && python3 /tmp/jindam_voice.py`. 중간에 멈추면 같은 줄을 다시 실행 (이미 만든 것은 건너뜀)
 - 게임에 단어를 추가했을 때: `python3 voice/tools/collect.py <게임 폴더들이 있는 곳>` 으로 `texts.json` 을 새로 만들고 다시 실행
-- 목소리·속도: `voice/tools/make_voice.py` 의 `VOICE`, `RATE`
+- 읽는 속도는 게임 안에서 고름 (소리 파일은 보통 속도로 한 벌만 만듦)

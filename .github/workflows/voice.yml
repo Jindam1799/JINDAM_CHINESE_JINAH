@@ -3,11 +3,6 @@ name: 진담 음성 만들기
 # Actions 탭 → 진담 음성 만들기 → Run workflow. 끝까지 못 만들면 스스로 이어서 실행함.
 on:
   workflow_dispatch:
-    inputs:
-      limit:
-        description: '이번에 만들 개수 (비우면 전부, 시험은 200)'
-        required: false
-        default: ''
 permissions:
   contents: write
   actions: write
@@ -23,7 +18,6 @@ jobs:
         env:
           AZURE_KEY: ${{ secrets.AZURE_KEY }}
           AZURE_REGION: ${{ secrets.AZURE_REGION }}
-          LIMIT: ${{ inputs.limit }}
           GH_TOKEN: ${{ github.token }}
           MINUTES: '20'
         run: |
@@ -33,7 +27,7 @@ jobs:
           for i in $(seq 1 15); do
             before=$(left)
             code=0; python3 voice/tools/make_voice.py || code=$?
-            git add voice/v1
+            git add voice/v2
             if ! git diff --cached --quiet; then
               git commit -qm "음성 추가 ($(left)개 남음)"
               git pull -q --rebase && git push -q
@@ -41,7 +35,7 @@ jobs:
             fi
             [ "$code" = 0 ] || exit "$code"
             now=$(left)
-            if [ "$now" = 0 ] || [ -n "$LIMIT" ]; then exit 0; fi
+            if [ "$now" = 0 ]; then exit 0; fi
             if [ "$now" = "$before" ]; then echo "더 만들지 못했어요. $now 개 남음"; exit 0; fi
           done
           gh workflow run voice.yml --ref "$GITHUB_REF_NAME"

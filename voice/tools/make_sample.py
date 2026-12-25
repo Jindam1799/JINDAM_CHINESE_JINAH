@@ -10,7 +10,7 @@ for v, name, _ in L['voices']:
     for i, t in enumerate(L['texts']):
         f = os.path.join(D, v, f'{i}.mp3')
         if os.path.exists(f): continue
-        s = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-CN'><voice name='{v}'><prosody rate='-12%'>{escape(t[0])}</prosody></voice></speak>"
+        s = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-CN'><voice name='{v}'>{escape(t[0])}</voice></speak>"
         for a in range(6):
             try:
                 r = urllib.request.Request(os.environ.get('JV_TTS_URL') or f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1', data=s.encode(), method='POST',

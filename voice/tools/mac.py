@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """진담 음성 만들기 — 맥 터미널에서 실행 (Azure 키는 이 창에서만 쓰고 어디에도 저장하지 않음)
- 1) 5개 목소리 샘플을 만들어 듣기 페이지를 엶  2) 번호를 고르면 전체를 만들어 GitHub에 올림
+ 1) 5개 목소리 샘플을 만들어 듣기 페이지를 엶  2) Enter를 누르면 전체를 만들어 GitHub에 올림
 중간에 멈춰도 같은 명령을 다시 실행하면 이어서 만듦."""
 import functools, getpass, http.server, json, os, shutil, subprocess, sys, threading, urllib.request, urllib.error, webbrowser
 REPO = os.environ.get('JV_REPO') or 'https://github.com/Jindam1799/JINDAM_CHINESE_JINAH.git'
@@ -39,28 +39,33 @@ def main():
         if not why: break
         print(why)
     env = dict(os.environ, AZURE_KEY=key, AZURE_REGION=region, MINUTES=os.environ.get('MINUTES') or '20', LIMIT='')
-    voices = json.load(open(os.path.join(DIR, 'voice/sample/list.json'), encoding='utf8'))['voices']
-    started = os.path.isdir(os.path.join(DIR, 'voice/v1')) and any(len(d) == 2 for d in os.listdir(os.path.join(DIR, 'voice/v1')))
+    voices = json.load(open(os.path.join(DIR, 'voice/voices.json'), encoding='utf8'))
+    started = os.path.isdir(os.path.join(DIR, 'voice/v2/xiaoxiao'))
+    pf = os.path.join(DIR, '.pick')
+    if started and os.path.exists(pf): env['VOICES'] = os.environ['VOICES'] = open(pf).read().strip()
     if started: print('전에 만들던 것을 이어서 만들어요.')
     else:
         print('\n샘플을 만드는 중이에요 (1~2분)…')
         if tool('make_sample.py', env=env).returncode: sys.exit(1)
+        push('목소리 샘플 추가')
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a): pass
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.path.join(DIR, 'voice/sample')))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         url = f'http://127.0.0.1:{srv.server_port}/'; webbrowser.open(url)
         print(f'\n듣기 페이지를 열었어요: {url}\n')
-        for i, v in enumerate(voices, 1): print(f'  {i}. {v[1]} ({v[2]})')
+        for i, v in enumerate(voices, 1): print(f'  {i}. {v[2]} ({v[3]})')
+    texts = json.load(open(os.path.join(DIR, 'voice/texts.json'), encoding='utf8'))
+    per = sum(2 if '\u3400' <= c <= '\u9fff' else 1 for t in texts for c in t)
+    print(f'\n목소리 하나에 약 {per / 10000:.0f}만 자(Azure 계산), 5개면 약 {per * 5 / 10000:.0f}만 자예요. 무료 등급은 한 달 50만 자까지예요.')
+    if not started:
         while True:
-            n = input('\n마음에 드는 번호를 넣고 Enter (나중에 고르려면 q): ').strip().lower()
-            if n == 'q':
-                push('목소리 샘플 추가'); sys.exit('샘플만 만들어 뒀어요. 다시 실행하면 고를 수 있어요.')
-            if n.isdigit() and 1 <= int(n) <= len(voices): break
-        open(os.path.join(DIR, 'voice/voice.txt'), 'w').write(voices[int(n) - 1][0] + '\n')
-        print(voices[int(n) - 1][1], '목소리로 정했어요.')
-        if not push('목소리 고름: ' + voices[int(n) - 1][1]):
-            print('\n※ GitHub에 올리지 못했어요. 소리는 맥에 계속 만들어 둘게요. 이 화면을 Claude에게 보여 주세요.')
+            n = input('5개 모두 만들려면 그냥 Enter, 일부만이면 번호(예: 1,2), 그만두려면 q: ').strip().lower()
+            if n == 'q': sys.exit('샘플만 만들어 뒀어요. 다시 실행하면 이어서 할 수 있어요.')
+            pick = [x for x in n.replace(' ', ',').split(',') if x]
+            if all(x.isdigit() and 1 <= int(x) <= len(voices) for x in pick): break
+        env['VOICES'] = os.environ['VOICES'] = ','.join(voices[int(x) - 1][0] for x in pick)
+        open(pf, 'w').write(env['VOICES'])
     n0 = left(); print(f'\n이제 {n0}개를 만들어요. 이 창을 닫지 말고 맥을 켜 두세요. 멈추면 같은 명령을 다시 실행하면 이어져요.')
     awake = subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())]) if shutil.which('caffeinate') else None
     ok = True

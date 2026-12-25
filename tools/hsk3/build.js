@@ -30,9 +30,9 @@ let out = '/* © 2026 진담중국어 (Jindam Chinese). All rights reserved. */\
 for (const k in LV) { const q = quiz(LV[k]); out += `  ${k}: [\n` + q.map((x) => '    ' + JSON.stringify(x) + ',').join('\n') + '\n  ],\n'; console.log('블록퍼즐', k, q.length, '보기 부족', q.filter((x) => new Set(x.options).size !== 3).length); }
 fs.writeFileSync(f, out + '};\n\n// ==========================================\n' + old.slice(at));
 
-/* ---------- 천하통일: 1~4급 ---------- */
+/* ---------- 천하통일: 1~5급 (게임에서 급수마다 20개 = 1과) ---------- */
 const g = P('threekingdom_new_demo/data.js'), t = fs.readFileSync(g, 'utf8'), end = t.indexOf('\n];', t.indexOf('const wordData = [')) + 3;
 const seen = new Set(), rows = [];
-for (const n of [1, 2, 3, 4]) for (const w of L[n]) { const h = hanziOnly(w); if (seen.has(h)) continue; seen.add(h); rows.push(`  { id: ${rows.length + 1}, lv: ${n}, hanzi: ${JSON.stringify(h)}, pinyin: ${JSON.stringify(w.pinyin)}, meaning: ${JSON.stringify(w.meaning.trim())} },`); }
-fs.writeFileSync(g, `// HSK 3.0 단어 1~4급 ${rows.length}개. 오락실 저장소 tools/hsk3/build.js 로 만듦 (lv: 급수)\nconst wordData = [\n` + rows.join('\n') + '\n];' + t.slice(end));
+for (const n of [1, 2, 3, 4, 5]) for (const w of L[n]) { const h = hanziOnly(w); if (seen.has(h)) continue; seen.add(h); rows.push(`  { id: ${rows.length + 1}, lv: ${n}, hanzi: ${JSON.stringify(h)}, pinyin: ${JSON.stringify(w.pinyin)}, meaning: ${JSON.stringify(w.meaning.trim())} },`); }
+fs.writeFileSync(g, `// HSK 3.0 단어 1~5급 ${rows.length}개. 오락실 저장소 tools/hsk3/build.js 로 만듦 (lv: 급수)\nconst wordData = [\n` + rows.join('\n') + '\n];' + t.slice(end));
 console.log('천하통일', rows.length);

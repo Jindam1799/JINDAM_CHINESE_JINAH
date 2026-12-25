@@ -81,12 +81,13 @@
     return Promise.all(ps);
   }
   // 글 → { v: 목소리, id }
-  function idOf(t) {
+  // pref: 게임이 정한 목소리(등장인물). u.jdVoice = 'yunxi' 처럼 줌
+  function idOf(t, pref) {
     var k = norm(t);
     if (!k || !/[\u3400-\u9fff]/.test(k)) return null;
     var hs = [hash(k), hash(k.slice(-1) === '?' ? k.slice(0, -1) : k + '?')];
-    var vs = [cur, list[0] && list[0][0]];
-    for (var a = 0; a < 2; a++) {
+    var vs = [pref || cur, cur, list[0] && list[0][0]];
+    for (var a = 0; a < 3; a++) {
       var bk = vs[a] && books[vs[a]];
       if (!bk || !bk.map) continue;
       for (var b = 0; b < 2; b++) if (bk.map.has(hs[b])) return { v: vs[a], id: hs[b] };
@@ -94,12 +95,13 @@
     return null;
   }
   // 통째로 없으면 문장부호에서 나눠, 조각이 모두 있을 때만 이어서 읽음
-  function resolve(t) {
-    var one = idOf(t);
+  function resolve(t, pref) {
+    if (pref && !books[pref]) openBook(pref);
+    var one = idOf(t, pref);
     if (one) return [one];
     var ps = (String(t).match(/[^，,。！!？?；;、：:\s…]+[，,。！!？?；;、：:\s…]*/g) || []).filter(function (p) { return norm(p); });
     if (ps.length < 2 || ps.length > 8) return null;
-    var out = ps.map(idOf);
+    var out = ps.map(function (p) { return idOf(p, pref); });
     return out.every(Boolean) ? out : null;
   }
 
@@ -260,7 +262,7 @@
     var over = {
       speak: function (u) {
         var zh = !u.lang || /^(zh|cmn)/i.test(u.lang);
-        var parts = zh && u.volume > 0.05 ? resolve(u.text) : null;
+        var parts = zh && u.volume > 0.05 ? resolve(u.text, u.jdVoice) : null;
         if (zh && !parts && cur && norm(u.text)) note('없음: ' + u.text);
         if (!parts && !job && !queue.length) return nat.speak(u);
         queue.push({ u: u, parts: parts });
@@ -586,6 +588,8 @@
     follow: follow,
     has: function (t) { return !!resolve(t); },
     prefetch: prefetch,
+    // 등장인물 목소리 미리 준비: JindamVoice.cast(['yunxi', 'yunjian'])
+    cast: function (vs) { ready.then(function () { (vs || []).forEach(openBook); }); },
     ready: ready,
     log: log,
     open: open,

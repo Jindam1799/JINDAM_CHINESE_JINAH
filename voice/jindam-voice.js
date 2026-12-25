@@ -364,8 +364,8 @@
     var host = document.createElement('div');
     var root = host.attachShadow({ mode: 'open' });
     // 세로로 든 휴대폰에서 옆으로 누운 게임(html.turned): 고르는 창도 같이 눕힘
-    CSS += ':host(.t) dialog{position:fixed;inset:auto;left:50%;top:50%;margin:0;max-width:none;width:min(640px,calc(100dvh - 24px));max-height:calc(100vw - 20px);padding:10px 14px;transform:translate(-50%,-50%) rotate(90deg)}:host(.t) p{margin-bottom:6px}:host(.t) #vs{display:grid;grid-template-columns:1fr 1fr;gap:6px}:host(.t) .v{min-height:44px;margin:0;padding:4px 14px}:host(.t) .s button{min-height:40px}:host(.t) .x{margin-top:8px;min-height:42px;position:sticky;bottom:0}';
-    root.innerHTML = '<style>' + CSS + '</style><dialog aria-labelledby="t"><h2 id="t">중국어 목소리</h2><p>누르면 바로 들려요. 마음에 드는 목소리를 골라요.</p><div id="vs" role="radiogroup" aria-label="목소리"></div><h3>읽는 속도</h3><div class="s" role="radiogroup" aria-label="읽는 속도"></div><button class="x">다 골랐어요</button></dialog>';
+    CSS += ':host(.t) dialog{position:fixed;inset:auto;left:50%;top:50%;margin:0;max-width:none;width:min(640px,calc(100dvh - 24px));max-height:calc(100vw - 20px);padding:10px 14px;transform:translate(-50%,-50%) rotate(90deg)}:host(.t) p{margin-bottom:6px}.s.f{grid-template-columns:repeat(4,1fr)}.s.f button{padding-left:2px;padding-right:2px}:host(.t) #vs{display:grid;grid-template-columns:1fr 1fr;gap:6px}:host(.t) .v{min-height:44px;margin:0;padding:4px 14px}:host(.t) .s button{min-height:40px}:host(.t) .x{margin-top:8px;min-height:42px;position:sticky;bottom:0}';
+    root.innerHTML = '<style>' + CSS + '</style><dialog aria-labelledby="t"><h2 id="t">중국어 목소리</h2><p>누르면 바로 들려요. 마음에 드는 목소리를 골라요.</p><div id="vs" role="radiogroup" aria-label="목소리"></div><h3>읽는 속도</h3><div class="s" role="radiogroup" aria-label="읽는 속도"></div><h3>따라 말하는 시간</h3><div class="s f" role="radiogroup" aria-label="따라 말하는 시간"></div><button class="x">다 골랐어요</button></dialog>';
     dlg = root.querySelector('dialog');
     // 게임이 키보드·터치를 가로채지 않게
     ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click', 'wheel'].forEach(function (t) {
@@ -388,7 +388,7 @@
     function mark(id) { dlg.querySelectorAll('.v').forEach(function (b) { b.querySelector('i').textContent = b.dataset.v === id ? '듣는 중' : b.dataset.v === cur ? '선택' : '듣기'; }); }
     function draw() {
       dlg.querySelectorAll('.v').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.v === cur); });
-      dlg.querySelectorAll('.s button').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.s === speed); });
+      dlg.querySelectorAll('.s button').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.s ? b.dataset.s === speed : b.dataset.f === get('follow', 'mid')); });
       mark('');
       labels();
     }
@@ -410,6 +410,14 @@
       b.textContent = x[1];
       b.onclick = function () { speed = x[0]; put('speed', speed); draw(); hear(); };
       dlg.querySelector('.s').append(b);
+    });
+    [['off', '없음'], ['short', '짧게'], ['mid', '보통'], ['long', '길게']].forEach(function (x) {
+      var b = document.createElement('button');
+      b.setAttribute('role', 'radio');
+      b.dataset.f = x[0];
+      b.textContent = x[1];
+      b.onclick = function () { put('follow', x[0]); draw(); };
+      dlg.querySelector('.f').append(b);
     });
     dlg.querySelector('.x').onclick = function () { dlg.close(); };
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
@@ -471,7 +479,105 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
 
+  // ---------- 듣고 따라 말하기 ----------
+  // 게임에서: JindamVoice.follow({ zh, py, ko, ok }).then(다음)  · 소리를 들려주고 따라 말할 시간을 준 뒤 끝남 (탭하면 바로)
+  var GAPS = { off: 0, short: 0.6, mid: 1, long: 1.7 };
+  var fw = null;
+  function followBox() {
+    var h = document.createElement('div');
+    var r = h.attachShadow({ mode: 'open' });
+    r.innerHTML = '<style>:host{all:initial}dialog{position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;box-sizing:border-box;width:min(380px,calc(100vw - 32px));max-width:none;border:3px solid #3a3352;border-radius:24px;padding:14px 16px 16px;background:#fffaf0;color:#2a1a1f;font:16px/1.35 "Jua","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;text-align:center;word-break:keep-all;box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:visible;animation:in .2s ease-out;outline:0;-webkit-user-select:none;user-select:none}@keyframes in{from{opacity:0}}dialog::backdrop{background:rgba(20,10,14,.38)}:host(.t) dialog{width:min(420px,calc(100dvh - 32px));transform:translate(-50%,-50%) rotate(90deg)}svg{display:block;width:92px;height:110px;margin:-70px auto 0}.now svg{animation:hop .5s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-7px)}}.st{display:inline-block;margin:2px 0 6px;padding:4px 14px;border-radius:99px;background:#e8e2f7;color:#4a3f78;font-size:16px}.now .st{background:#e2504c;color:#fff}.zh{font:700 34px/1.25 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;word-break:normal;overflow-wrap:anywhere}.zh.m{font-size:27px}.zh.l{font-size:21px}.py{color:#1f6f5c;font-size:17px;font-family:"Noto Sans","Apple SD Gothic Neo",sans-serif}.ko{color:#6d5a55;font-size:16px}.py:empty,.ko:empty{display:none}.bar{height:8px;margin:12px 0;border-radius:9px;background:#ece4d3;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#f2b632;border-radius:9px}.b{display:flex;gap:8px}button{flex:1;min-height:46px;font:inherit;color:inherit;border:2px solid #d8cbb2;border-radius:14px;background:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.go{background:#0b4da2;border-color:#0b4da2;color:#fff}button:focus-visible{outline:3px solid #f2b632;outline-offset:1px}@media(max-height:430px){svg{width:70px;height:84px;margin-top:-54px}.bar{margin:7px 0}button{min-height:40px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><dialog aria-label="듣고 따라 말하기" tabindex="-1"><svg viewBox="30 72 120 144" aria-hidden="true"><path d="M58 162L45 174M122 158L139 139M76 192L75 206M104 192L105 206" stroke="#3A3352" stroke-linecap="round" fill="none" stroke-width="11.6"/><path d="M58 162L45 174M122 158L139 139M76 192L75 206M104 192L105 206" stroke="#3A3352" stroke-linecap="round" fill="none" style="stroke:#DDA268" stroke-width="7"/><ellipse cx="72" cy="207" rx="9" ry="5" fill="#DDA268" stroke="#3A3352" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="108" cy="207" rx="9" ry="5" fill="#DDA268" stroke="#3A3352" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 104C71 112 54 134 54 158C54 183 70 196 90 196C110 196 126 183 126 158C126 134 109 112 90 104Z" fill="#EFC08C" stroke="#3A3352" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 128Q124 146 121 164Q117 188 92 193Q108 176 112 156Q115 142 112 128Z" fill="#DDA268" opacity=".45"/><path d="M80 116C67 126 60 142 61 157Q66 134 86 119Z" fill="#FFE0B8"/><path d="M72 151q6-9 12 0M96 151q6-9 12 0" fill="none" stroke="#3A3352" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="67" cy="169" rx="5.5" ry="3.6" fill="#FF9FB6" opacity=".9"/><ellipse cx="113" cy="169" rx="5.500" ry="3.600" fill="#FF9FB6" opacity=".9"/><path d="M81 166q9 3 18 0q-1 15-9 15t-9-15" fill="#C8505A" stroke="#3A3352" stroke-width="2" stroke-linejoin="round"/><path d="M85.500 176q4.500-4.500 9 0q-2 4-4.500 4t-4.500-4" fill="#FFB0B0"/><g transform="translate(13.5 25.5) scale(.85)"><path d="M90 156C84 152 75 152 68 156C63.5 159 59 159 56.6 154C54.3 160 59 166 68 165C76 164 84 162 90 161ZM90 156C96 152 105 152 112 156C116.5 159 121 159 123.4 154C125.7 160 121 166 112 165C104 164 96 162 90 161Z" fill="#6B4636" stroke="#6B4636" stroke-width="2" stroke-linejoin="round"/></g><g transform="translate(-9.500 -26) scale(1.1)"><path d="M65 128C58 110 74 104 81 116ZM116 128C123 110 107 104 100 116Z" fill="#FF7D8A" stroke="#3A3352" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M69 123C66 115 73 112 77 117ZM112 123C115 115 108 112 104 117Z" fill="#FFD36B"/><path d="M58 148C56 122 74 111 90.500 111C107 111 125 122 123 148C110 141 71 141 58 148Z" fill="#FF7D8A" stroke="#3A3352" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M85.500 117h10M86.500 121h8M85 125h11M90.500 117v8" stroke="#3A3352" stroke-width="2" stroke-linecap="round" fill="none"/><ellipse cx="75" cy="129.500" rx="6.500" ry="6" fill="#fff"/><ellipse cx="106" cy="129.500" rx="6.500" ry="6" fill="#fff"/><circle cx="76" cy="130" r="3.300" fill="#3A3352"/><circle cx="105" cy="130" r="3.300" fill="#3A3352"/><circle cx="77" cy="128.800" r="1.100" fill="#fff"/><circle cx="106" cy="128.800" r="1.100" fill="#fff"/><path d="M86.500 130h8l-4 4.500z" fill="#FFD36B"/><path d="M90.500 134.500Q87 138 84 135.500M90.500 134.500Q94 138 97 135.500" stroke="#3A3352" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="57.0" cy="148.5" r="8.24" fill="#3A3352"/><circle cx="65.4" cy="146.8" r="8.24" fill="#3A3352"/><circle cx="73.8" cy="145.3" r="8.24" fill="#3A3352"/><circle cx="82.1" cy="144.3" r="8.24" fill="#3A3352"/><circle cx="90.5" cy="144.0" r="8.24" fill="#3A3352"/><circle cx="98.9" cy="144.3" r="8.24" fill="#3A3352"/><circle cx="107.3" cy="145.3" r="8.24" fill="#3A3352"/><circle cx="115.6" cy="146.8" r="8.24" fill="#3A3352"/><circle cx="124.0" cy="148.5" r="8.24" fill="#3A3352"/><circle cx="57.0" cy="148.5" r="6" fill="#FFF8E8"/><circle cx="65.4" cy="146.8" r="6" fill="#FFF8E8"/><circle cx="73.8" cy="145.3" r="6" fill="#FFF8E8"/><circle cx="82.1" cy="144.3" r="6" fill="#FFF8E8"/><circle cx="90.5" cy="144.0" r="6" fill="#FFF8E8"/><circle cx="98.9" cy="144.3" r="6" fill="#FFF8E8"/><circle cx="107.3" cy="145.3" r="6" fill="#FFF8E8"/><circle cx="115.6" cy="146.8" r="6" fill="#FFF8E8"/><circle cx="124.0" cy="148.5" r="6" fill="#FFF8E8"/></g></svg><div class="st"></div><div class="zh" lang="zh-CN"></div><div class="py"></div><div class="ko"></div><div class="bar"><i></i></div><div class="b"><button class="re">다시 듣기</button><button class="go">다음</button></div></dialog>';
+    var q = function (s) { return r.querySelector(s); };
+    fw = { h: h, d: q('dialog'), st: q('.st'), zh: q('.zh'), py: q('.py'), ko: q('.ko'), bar: q('.bar i'), end: null };
+    // 뒤의 게임이 터치·키보드를 받지 않게
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click'].forEach(function (t) { h.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    ['keydown', 'keyup', 'keypress'].forEach(function (t) {
+      window.addEventListener(t, function (e) {
+        if (!fw.d.open) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (t === 'keydown' && !e.repeat && /^(Enter| |Escape|ArrowRight)$/.test(e.key) && performance.now() - fw.t0 > 350) fw.end && fw.end();
+      }, true);
+    });
+    fw.d.addEventListener('cancel', function (e) { e.preventDefault(); });
+    q('.go').onclick = function () { fw.end && fw.end(); };
+    q('.re').onclick = function () { fw.play && fw.play(); };
+    document.body.append(h);
+  }
+  function follow(o) {
+    var gap = GAPS[get('follow', 'mid')];
+    if (gap == null) gap = 1;
+    if (!o || !o.zh || !gap || !document.body) {
+      if (o && o.zh && synth && !o.silent) say(o.zh);
+      return new Promise(function (res) { setTimeout(res, o && o.wait != null ? o.wait : 900); });
+    }
+    if (!fw) followBox();
+    if (fw.end) fw.end();
+    return new Promise(function (res) {
+      var id = {}, timer = 0;
+      var text = String(o.zh), n = text.replace(/[^\u3400-\u9fff]/g, '').length || 2;
+      fw.id = id;
+      fw.t0 = performance.now();
+      fw.h.classList.toggle('t', document.documentElement.classList.contains('turned'));
+      fw.zh.textContent = text;
+      fw.zh.className = 'zh' + (n > 13 ? ' l' : n > 7 ? ' m' : '');
+      fw.py.textContent = o.py || '';
+      fw.ko.textContent = o.ko || '';
+      function bar(ms) {
+        fw.bar.style.transition = 'none';
+        fw.bar.style.width = '0';
+        void fw.bar.offsetWidth;
+        if (ms) { fw.bar.style.transition = 'width ' + ms + 'ms linear'; fw.bar.style.width = '100%'; }
+      }
+      function turn() { // 이제 학생 차례
+        if (fw.id !== id) return;
+        clearTimeout(timer);
+        var ms = Math.round((900 + n * 330) * gap * (o.quick ? 0.7 : 1));
+        ms = Math.max(o.quick ? 700 : 1100, Math.min(5200, ms));
+        fw.d.classList.add('now');
+        fw.st.textContent = '따라 말해요!';
+        bar(ms);
+        timer = setTimeout(fw.end, ms);
+      }
+      fw.play = function () {
+        clearTimeout(timer);
+        bar(0);
+        fw.d.classList.remove('now');
+        fw.st.textContent = o.ok === false ? '정답을 들어 봐요' : '잘 들어 봐요';
+        if (o.silent || !synth) { timer = setTimeout(turn, 500); return; }
+        var once = false, go = function () { if (!once) { once = true; setTimeout(turn, 120); } };
+        say(text, go);
+        timer = setTimeout(go, 3000 + n * 450); // 소리가 안 나도 멈추지 않게
+      };
+      fw.end = function () {
+        if (fw.id !== id) return;
+        clearTimeout(timer);
+        fw.id = fw.end = fw.play = null;
+        fw.d.classList.remove('now');
+        if (fw.d.open) fw.d.close();
+        res();
+      };
+      if (!fw.d.open) { fw.d.showModal(); fw.d.focus(); }
+      fw.play();
+    });
+  }
+  function say(t, cb) {
+    try {
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'zh-CN';
+      u.rate = 0.85;
+      var v = synth.getVoices().filter(function (x) { return /^zh[-_]CN/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      u.onend = function () { cb && cb(); };
+      u.onerror = function () { cb && setTimeout(cb, 300); };
+      window.__jvU = u; // 크롬이 말하는 도중 지우지 않게
+      synth.speak(u);
+    } catch (e) { cb && cb(); }
+  }
+
   window.JindamVoice = {
+    follow: follow,
     has: function (t) { return !!resolve(t); },
     prefetch: prefetch,
     ready: ready,

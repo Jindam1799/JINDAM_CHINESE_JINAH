@@ -15,3 +15,9 @@
 - 반별 페이지는 `python3 tools/make_editions.py` 로 만듦. 게임 구성은 스크립트의 `EDITIONS`, 본판에 없는 게임 정보는 `EXTRA`. 본판을 고친 뒤에도 다시 실행
 
 © 2026 진담중국어. All rights reserved.
+
+## 진담 공용 중국어 음성 `voice/`
+- 모든 진담 게임이 같이 쓰는 소리 창고. 게임 `<head>`에 `jindam-voice.js` 한 줄만 넣으면 됨 (소리가 없는 글은 원래 방식으로 읽음)
+- 만들기: Settings → Secrets and variables → Actions 에 `AZURE_KEY`, `AZURE_REGION` → Actions 탭 「진담 음성 만들기」 실행. 이미 만든 것은 건너뜀
+- 게임에 단어를 추가했을 때: `python3 voice/tools/collect.py <게임 폴더들이 있는 곳>` 으로 `texts.json` 을 새로 만들고 다시 실행
+- 목소리·속도: `voice/tools/make_voice.py` 의 `VOICE`, `RATE`

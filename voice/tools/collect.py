@@ -5,7 +5,7 @@ import json, os, re, sys, unicodedata
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (저장소, 볼 파일들) — 순서 = 음성 만드는 순서
 GAMES = [
-  ('kids', 'jindam_chinese_adventure', ['data/kids.js', 'js/story.js', 'js/content.js', 'js/game.js']),
+  ('kids', 'jindam_chinese_adventure', ['data/kids.js', 'js/story.js', 'js/content.js', 'js/twist.js', 'js/game.js']),
   ('blockgh', 'jindam_block_puzzle', ['grandhills/data.js']),
   ('jumpgh', 'jindam_jump', ['granhills/data_granhills.js']),
   ('detective', 'jindam_detective_student', ['*.js']),

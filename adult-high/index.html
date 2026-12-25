@@ -325,6 +325,28 @@
     renderAll();
   });
 
+  // 휴대폰이 저장해 둔 옛 화면을 보여 줄 때: 새 버전이 있으면 저절로 새로 엶
+  (function () {
+    var last = 0;
+    function pick(t) { var m = t.match(/var GAMES = \[[\s\S]*?\n  \];/); return m ? m[0] : ''; }
+    var mine = '';
+    Array.prototype.forEach.call(document.scripts, function (x) { if (!mine) mine = pick(x.textContent); });
+    function check() {
+      if (!mine || !window.fetch || Date.now() - last < 60000) return;
+      last = Date.now();
+      fetch(location.pathname, { cache: 'reload' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        var now = pick(t.replace(/\r/g, ''));
+        if (!now || now === mine) return;
+        // 같은 새 버전으로는 한 번만 다시 엶 (계속 새로고침되는 일 막기)
+        try { if (sessionStorage.getItem('jindam-arcade-new') === String(now.length)) return; sessionStorage.setItem('jindam-arcade-new', String(now.length)); } catch (e) { return; }
+        location.reload();
+      }).catch(function () {});
+    }
+    check();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+  })();
+
   // ?room=han 처럼 존을 바로 열 수 있음
   try {
     var q = new URLSearchParams(location.search);

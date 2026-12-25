@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, 'v1')
-VOICE = 'zh-CN-XiaoxiaoNeural'   # 여자 목소리 샤오샤오
+VOICE = open(os.path.join(HERE, 'voice.txt')).read().strip()   # 고른 목소리 (예: zh-CN-XiaoxiaoNeural)
 RATE = '-12%'                    # 학습자용으로 조금 천천히
 
 def norm(t):
@@ -49,7 +49,7 @@ def main():
     end = time.time() + 60 * float(os.environ.get('MINUTES') or 300)
     gate = {'gap': 0.0, 'at': 0.0}; lock = threading.Lock(); stop = []; n = [0]
     def ask(ssml):
-        req = urllib.request.Request(f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1', data=ssml.encode(), method='POST',
+        req = urllib.request.Request(os.environ.get('JV_TTS_URL') or f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1', data=ssml.encode(), method='POST',
             headers={'Ocp-Apim-Subscription-Key': key, 'Content-Type': 'application/ssml+xml',
                      'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'jindam-voice'})
         with urllib.request.urlopen(req, timeout=40) as r: return r.read()

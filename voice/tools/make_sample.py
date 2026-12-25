@@ -13,7 +13,7 @@ for v, name, _ in L['voices']:
         s = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-CN'><voice name='{v}'><prosody rate='-12%'>{escape(t[0])}</prosody></voice></speak>"
         for a in range(6):
             try:
-                r = urllib.request.Request(f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1', data=s.encode(), method='POST',
+                r = urllib.request.Request(os.environ.get('JV_TTS_URL') or f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1', data=s.encode(), method='POST',
                     headers={'Ocp-Apim-Subscription-Key': key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'jindam-voice'})
                 b = urllib.request.urlopen(r, timeout=40).read()
                 if len(b) < 600: raise OSError('빈 소리')

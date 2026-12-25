@@ -6,12 +6,13 @@ const STYLES = {
   tetris: { ink: '#2B2A4C', sw: 4.2, body: '#D9A066', light: '#F2C791', dark: '#B67B43', stache: '#5A3425', cheek: '#FF9EB5', hat: 'block' },          // 굵은 남색 테두리 스티커
   puzzle: { ink: '#3A3352', sw: 2.8, body: '#EFC08C', light: '#FFE0B8', dark: '#DDA268', stache: '#6B4636', cheek: '#FF9FB6', hat: 'tiger', red: '#FF7D8A', gold: '#FFD36B', cream: '#FFF8E8' }, // 말랑한 파스텔
   jump: { ink: '#7A5233', sw: 3, body: '#F0C48E', light: '#FFE3BD', dark: '#DDA268', stache: '#6B4636', cheek: '#FF9FBF', hat: 'sprout' },                  // 폴짝 뛰는 새싹
+  flat: { ink: '#4A2A2A', sw: 3, body: '#E9B982', light: '#FFDFB4', dark: '#CF9560', stache: '#5C3A2C', cheek: '#FF9A9A', red: '#E0524E', gold: '#F6C64B', cream: '#FFF8E8' }, // 그 밖의 게임 기본
 };
 function deongi(o) {
   const S = o.style ? { ...STYLES[o.style], ...o } : o, { ink, sw } = S, st = `stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"`;
   const seed = 'M90 104C71 112 54 134 54 158C54 183 70 196 90 196C110 196 126 183 126 158C126 134 109 112 90 104Z';
   const id = 'c' + Math.random().toString(36).slice(2, 7);
-  let s = '';
+  let s = S.prop === 'barbell' ? PROPS.barbell(S, st) : '';
   if (S.limbs) {
     const up = S.limbs === 'up', L = `stroke="${ink}" stroke-linecap="round" fill="none"`, a = up ? 'M58 158L42 140M122 158L138 140' : S.limbs === 'wave' ? 'M58 162L45 174M122 158L139 139' : 'M58 162L45 174M122 162L135 174';
     const f = up ? 'M76 192L68 206M104 192L113 205' : 'M76 192L75 206M104 192L105 206';
@@ -24,8 +25,26 @@ function deongi(o) {
   s += face(S);
   if (S.hat === 'tiger') s += tiger(S, st);
   if (S.hat === 'block') s += `<g transform="rotate(-8 90 104)"><rect x="75" y="86" width="30" height="25" rx="6" fill="#FFD23F" ${st}/><rect x="80" y="91" width="11" height="5" rx="2.5" fill="#fff" opacity=".85"/></g>`;
+  if (HATS[S.hat]) s += HATS[S.hat](S, st);
+  if (S.prop && S.prop !== 'barbell') s += PROPS[S.prop](S, st);
   return s;
 }
+const HATS = {
+  // 선비 모자(한자 쓰는 덩이)
+  scholar: (S, st) => `<path d="M58 131Q40 121 28 126Q31 137 60 138ZM122 131Q140 121 152 126Q149 137 120 138Z" fill="#3B3550" ${st}/><path d="M64 118Q62 92 90 90Q118 92 116 118Z" fill="#3B3550" ${st}/><path d="M56 137Q56 114 90 113Q124 114 124 137Q90 126 56 137Z" fill="#4B4468" ${st}/><ellipse cx="90" cy="120" rx="6.5" ry="5" fill="#8FD6B4" ${st}/>`,
+  // 탐정 모자
+  detective: (S, st) => `<path d="M62 126Q58 98 90 95Q122 98 118 126Z" fill="#B8763F" ${st}/><path d="M90 95V121M74 99Q70 110 71 122M106 99Q110 110 109 122" stroke="#8E5528" stroke-width="2.4" fill="none"/><path d="M62 117Q90 108 118 117V127Q90 119 62 127Z" fill="#8E3B3B" ${st}/><path d="M46 134Q62 121 90 120Q118 121 134 134Q90 128 46 134Z" fill="#A5652F" ${st}/><path d="M84 95Q90 87 96 95Z" fill="${S.red}" ${st}/>`,
+  // 머리띠
+  band: (S, st) => `<path d="M118 132L136 124L133 135L140 142L121 140Z" fill="${S.red}" ${st}/><path d="M59 133Q90 124 121 133V142Q90 133 59 142Z" fill="${S.red}" ${st}/><circle cx="90" cy="133.500" r="5" fill="${S.cream}" ${st}/>`,
+  // 장군 투구
+  general: (S, st) => `<path d="M87 104Q78 84 96 72Q94 84 112 82Q100 92 94 104Z" fill="${S.red}" ${st}/><path d="M56 142Q54 104 90 100Q126 104 124 142L114 136Q90 126 66 136Z" fill="#9AA3B2" ${st}/><path d="M56 142Q52 158 58 168L66 160V136ZM124 142Q128 158 122 168L114 160V136Z" fill="#7E8798" ${st}/><path d="M62 128Q90 112 118 128V137Q90 122 62 137Z" fill="${S.gold}" ${st}/><path d="M90 113L98 122L90 131L82 122Z" fill="${S.red}" ${st}/>`,
+};
+const PROPS = {
+  brush: (S, st) => `<g transform="translate(146 134) rotate(20)"><rect x="-4" y="-44" width="8" height="42" rx="3" fill="#C98A4B" ${st}/><rect x="-6" y="-6" width="12" height="8" rx="2" fill="${S.gold}" ${st}/><path d="M-6 2Q-8 14 0 24Q8 14 6 2Z" fill="#3B3550" ${st}/></g>`,
+  lens: (S, st) => `<g transform="translate(144 132)"><path d="M-6 10L-16 26" stroke="${S.ink}" stroke-width="10" stroke-linecap="round"/><path d="M-6 10L-16 26" stroke="#C98A4B" stroke-width="5" stroke-linecap="round"/><circle cx="2" cy="-4" r="15" fill="#CDEBFA" fill-opacity=".9" ${st}/><path d="M-6 -8Q-3 -14 3 -14" stroke="#fff" stroke-width="3.500" fill="none" stroke-linecap="round"/></g>`,
+  barbell: (S, st) => `<path d="M22 138H158" stroke="${S.ink}" stroke-width="9" stroke-linecap="round"/><path d="M22 138H158" stroke="#B9C0C9" stroke-width="4" stroke-linecap="round"/>` + [[30, 1], [150, 1]].map(([x]) => `<rect x="${x - 11}" y="116" width="22" height="44" rx="7" fill="#315E48" ${st}/>`).join('') + `<circle cx="43" cy="139" r="6" fill="${S.dark}" ${st}/><circle cx="137" cy="139" r="6" fill="${S.dark}" ${st}/>`,
+  flag: (S, st) => `<path d="M140 156V84" stroke="${S.ink}" stroke-width="7" stroke-linecap="round"/><path d="M140 156V84" stroke="#C98A4B" stroke-width="3" stroke-linecap="round"/><path d="M142 86H172L164 98L172 110H142Z" fill="${S.red}" ${st}/>`,
+};
 function sprout(S, st) {
   return `<path d="M90 108Q89 98 91 90" fill="none" ${st}/><path d="M91 94C80 95 73 88 72 78C84 77 91 83 91 94Z" fill="#8ED77F" ${st}/><path d="M91 92C101 93 109 87 111 77C99 75 91 81 91 92Z" fill="#6CC46A" ${st}/>`;
 }

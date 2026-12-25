@@ -28,6 +28,11 @@ const BG = {
   puzzle: { far: '#DCD5F7', farO: .7, mid: '#CFE3F5', hl: '#FFFFFF', hill: '#D3EFD9', front: '#BCE6C8', wall: '#FFF9EF', door: '#E8B79A', roof: '#FFB0BC', gold: '#FFD98A', bam: '#B5E0B0', node: '#9ACF9A', leaf: '#A5DDAA', leaf2: '#C2E9AE' },
   jump: { far: '#CBD9FA', farO: .8, mid: '#BFE0F4', hl: '#FFFFFF', hill: '#CDEEDB', front: '#AEE3C6', wall: '#FFFFFF', door: '#F0A9C0', roof: '#FFA9C6', gold: '#FFE08A', bam: '#A9DFB4', node: '#8CCF9C', leaf: '#96DBA6', leaf2: '#B9E89C' },
 };
+Object.assign(BG, {
+  rose: { far: '#E93A5F', farO: .8, mid: '#D01740', hl: '#F2708C', hill: '#B80F36', front: '#A00C2E', wall: '#FFE7DC', door: '#C75A5A', roof: '#8E0B2A', gold: '#FFCF5C', bam: '#F0637F', node: '#D93A5C', leaf: '#F58299', leaf2: '#FF9FB1' },
+  jade: { far: '#0F8A66', farO: .8, mid: '#056A4D', hl: '#4DB893', hill: '#045A41', front: '#034A36', wall: '#F3FBEF', door: '#5FA98A', roof: '#033D2C', gold: '#FFCF5C', bam: '#2FA47D', node: '#147A59', leaf: '#59C39C', leaf2: '#7FDDB8' },
+  red: { far: '#D5483C', farO: .8, mid: '#B92E25', hl: '#EB7A6A', hill: '#A3241D', front: '#8F1C17', wall: '#FFF1DE', door: '#C96A4E', roof: '#7A1511', gold: '#FFD66B', bam: '#E0685A', node: '#C2453A', leaf: '#EE8A78', leaf2: '#F9A894' },
+});
 const inlineBG = (k) => scene(BG[k]).replace('<svg ', '<svg x="0" y="0" width="512" height="512" ').replace('viewBox="0 0 800 420"', 'viewBox="200 0 400 420"');
 
 /* ---------- 화면 속 그림 바꾸기 ---------- */
@@ -43,6 +48,19 @@ put(G('jindam_block_puzzle', 'index.html'), [sym('m-deongi', '34 90 112 110', { 
 fs.writeFileSync(G('jindam_tetris_new', 'deongi-bg.svg'), scene(BG.tetris));
 fs.writeFileSync(G('jindam_block_puzzle', 'deongi-bg.svg'), scene(BG.puzzle));
 fs.writeFileSync(G('jindam_jump', 'deongi-bg.svg'), scene(BG.jump));
+
+// 그 밖의 게임: 덩이 그림 파일 하나씩
+const art = (g, f, vb, o) => fs.writeFileSync(G(g, f), svg(vb, deongi({ style: 'flat', ...o }).replace(/\n/g, '')));
+art('jindam_hanzitalk', 'icons/deongi.svg', '22 76 140 140', { hat: 'scholar', prop: 'brush', limbs: 'wave', mood: 'happy', ink: '#4A1420' });
+art('jindam_hanzitalk_hsk4', 'icons/deongi.svg', '22 76 140 140', { hat: 'scholar', prop: 'brush', limbs: 'wave', mood: 'happy', ink: '#0B3B2C' });
+art('jindam_hanzi_study_for-students', 'assets/deongi.svg', '22 76 140 140', { hat: 'scholar', prop: 'brush', limbs: 'wave', mood: 'happy', ink: '#4A1712' });
+art('threekingdom_new_demo', 'icons/deongi.svg', '34 62 146 154', { hat: 'general', prop: 'flag', limbs: 'wave', ink: '#2A1D16' });
+art('jindam_forest_student_hsk3.0', 'assets/deongi.svg', '34 72 112 144', { hat: 'sprout', limbs: 'wave', mood: 'happy', ink: '#5E4630', sw: 2.6 });
+fs.writeFileSync(G('jindam_hanzitalk', 'icons/deongi-bg.svg'), scene(BG.rose));
+fs.writeFileSync(G('jindam_hanzitalk_hsk4', 'icons/deongi-bg.svg'), scene(BG.jade));
+fs.writeFileSync(G('jindam_hanzi_study_for-students', 'assets/deongi-bg.svg'), scene(BG.red));
+put(G('jindam_detective_student', 'index.html'), sym('mascot', '36 88 124 124', { style: 'flat', hat: 'detective', prop: 'lens', limbs: 'wave', ink: '#3B3355' }));
+for (const [g, ink] of [['jindam_gogeup', '#2A2740'], ['jindam_sucheng_tuk', '#2A2740']]) for (const f of ['src/app.html', 'index.html']) put(G(g, f), `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${sym('deongi', '36 90 108 124', { style: 'flat', hat: 'band', limbs: 'up', mood: 'happy', ink })}</svg>`);
 
 /* ---------- 아이콘 ---------- */
 const at = (x, y, w, o) => `<svg x="${x}" y="${y}" width="${w}" height="${w * 144 / 112}" viewBox="34 72 112 144">${deongi(o)}</svg>`;
@@ -62,6 +80,15 @@ const ICON = {
   const shot = async (html, size, file, alpha = true) => { await p.setViewportSize({ width: size, height: size }); await p.setContent(`<style>*{margin:0}svg{display:block;width:${size}px;height:${size}px}svg svg{width:auto;height:auto}</style>` + html); await p.screenshot({ path: file, omitBackground: alpha }); };
   fs.writeFileSync(G('jindam_tetris_new', 'icon/icon.svg'), ICON.tetris());
   fs.writeFileSync(G('jindam_jump', 'icon.svg'), ICON.jump());
+  const talk = (ch, c, ink) => (r) => wrap(...(c === 'rose' ? ['#F2446A', '#D3163F'] : c === 'jade' ? ['#12936C', '#04694C'] : ['#DC4B3E', '#B52B22']), inlineBG(c) + `<path d="M74 60H236Q270 60 270 94V178Q270 212 236 212H176L132 250V212H74Q40 212 40 178V94Q40 60 74 60Z" fill="#fff"/><text x="155" y="180" text-anchor="middle" font-family="Noto Sans CJK SC,Noto Sans SC,PingFang SC,sans-serif" font-weight="700" font-size="124" fill="${c === 'rose' ? '#D3163F' : c === 'jade' ? '#04694C' : '#B52B22'}">${ch}</text>` + `<svg x="150" y="150" width="350" height="350" viewBox="22 76 140 140">${deongi({ style: 'flat', hat: 'scholar', prop: 'brush', limbs: 'wave', mood: 'happy', ink })}</svg>`, r);
+  const tuk = (a, b2, ink) => (r) => wrap(a, b2, inlineBG('puzzle') + `<svg x="56" y="70" width="400" height="430" viewBox="36 90 108 124">${deongi({ style: 'flat', hat: 'band', limbs: 'up', mood: 'happy', ink })}</svg>`, r);
+  Object.assign(ICON, { hanzitalk: talk('字', 'rose', '#4A1420'), hanzitalk4: talk('词', 'jade', '#0B3B2C'), hanzistudy: talk('學', 'red', '#4A1712'), gogeup: tuk('#CFC2FF', '#EDE7FF', '#2A2740'), sucheng: tuk('#FFC3CF', '#FFE9EC', '#2A2740'), detective: (r) => wrap('#FFE2B8', '#FFC98B', inlineBG('puzzle') + `<svg x="48" y="60" width="430" height="430" viewBox="36 88 124 124">${deongi({ style: 'flat', hat: 'detective', prop: 'lens', limbs: 'wave', ink: '#3B3355' })}</svg>`, r) });
+  for (const [k, g, f] of [['hanzitalk', 'jindam_hanzitalk', { 'icons/icon-192.png': 192, 'icons/icon-512.png': 512, 'icons/favicon.png': 0 }], ['hanzitalk4', 'jindam_hanzitalk_hsk4', { 'icons/icon-192.png': 192, 'icons/icon-512.png': 512, 'icons/favicon.png': 0 }], ['hanzistudy', 'jindam_hanzi_study_for-students', { 'assets/icon-192.png': 192, 'assets/icon-512.png': 512, 'assets/favicon.png': 0 }], ['gogeup', 'jindam_gogeup', { 'icons/icon-192.png': 192, 'icons/icon-512.png': 512, 'icons/favicon-64.png': 64 }], ['sucheng', 'jindam_sucheng_tuk', { 'icons/icon-192.png': 192, 'icons/icon-512.png': 512, 'icons/favicon-64.png': 64 }], ['detective', 'jindam_detective_student', { 'icons/icon-192.png': 192, 'icons/icon-512.png': 512 }]]) {
+    for (const n in f) if (fs.existsSync(G(g, n))) await shot(ICON[k](), f[n] || fs.readFileSync(G(g, n)).readUInt32BE(16), G(g, n));
+    for (const n of ['icons/apple-touch-icon.png', 'assets/icon-180.png', 'icons/icon-180.png']) if (fs.existsSync(G(g, n))) await shot(ICON[k](0), 180, G(g, n), false);
+    for (const n of ['icons/icon-maskable-512.png', 'assets/icon-maskable-512.png']) if (fs.existsSync(G(g, n))) await shot(ICON[k](0).replace('viewBox="0 0 512 512"', 'viewBox="-46 -46 604 604"').replace(/<g clip-path[^>]*>/, '<rect x="-46" y="-46" width="604" height="604" fill="url(#bg)"/><g>'), 512, G(g, n), false);
+    await shot(ICON[k](), 192, path.resolve(__dirname, '../../icons', k + '.png'));
+  }
   const J = [['tetris', 'jindam_tetris_new', { 'icon/icon-192.png': 192, 'icon/icon-512.png': 512 }], ['puzzle', 'jindam_block_puzzle', { 'icons/icon-192.png': 192, 'icons/icon-512.png': 512, 'icons/favicon-32.png': 32 }], ['jump', 'jindam_jump', { 'icon-192.png': 192, 'icon-512.png': 512 }]];
   for (const [k, g, f] of J) { for (const n in f) await shot(ICON[k](), f[n], G(g, n)); await shot(ICON[k](k === 'jump' ? 112 : 112), 192, path.resolve(__dirname, '../../icons', k + '.png')); }
   await shot(ICON.puzzle(0), 180, G('jindam_block_puzzle', 'icons/apple-touch-icon.png'), false); await shot(ICON.jump(0), 180, G('jindam_jump', 'apple-touch-icon.png'), false);

@@ -27,6 +27,7 @@ GAMES = [
   ('s101', 'jindam_chinese_101', ['index.html']),
   ('dapei4', 'jindam_hsk3.0_dapei_H4', ['data.js']),
   ('omok', 'jindam_omok', ['data.js']),   # 덩이 오목: 4급 문제는 위 단어장과 같음
+  # 덩이의 숲 구하기(save_chunkforest_jindam)의 짝꿍어휘는 덩어리 숲 단어장에서 뽑아서 따로 모으지 않음
 ]
 # 문장을 조각으로 나눠 둔 게임
 JOIN = {'idiom', 'jodongsa', 'habit', 'city', 'sucheng', 'gogeup', 's101', 'detective', 'hanzi', 'kids'}

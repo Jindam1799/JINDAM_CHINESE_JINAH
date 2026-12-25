@@ -449,7 +449,7 @@
     ['.foot #about', '', 'btn', 'grid-column:1/-1'],                    // 덩어리 툭 (속성·고급회화)
     ['.lobby-settings', '+', 'chip-btn'],           // 덩어리훈련 3편
     ['.lobby-menu #btn-howto', '', 'btn-war btn-war-ghost', 'justify-content:center;font-size:16px'], // 천하통일
-    ['#home-hint', ''],                             // 한자톡
+// 한자톡 2종은 게임 안 설정 창에 직접 있음
   ];
   function place() {
     SPOTS.forEach(function (s) {
@@ -584,6 +584,7 @@
     log: log,
     open: open,
     get voice() { return cur; },
+    get name() { return nameOf(); },
     get size() { var b = books[cur]; return b && b.map ? b.map.size : 0; },
   };
 })();

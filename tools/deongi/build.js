@@ -17,8 +17,8 @@ function scene(C) {
 <g opacity="${C.farO}">${peak(110, 330, 170, 200, C.far)}${peak(270, 330, 140, 250, C.far)}${peak(520, 330, 150, 230, C.far)}${peak(690, 330, 190, 270, C.far)}</g>
 ${peak(190, 350, 170, 170, C.mid, C.hl)}${peak(385, 350, 150, 130, C.mid, C.hl)}${peak(610, 350, 180, 190, C.mid, C.hl)}
 ${pagoda(480, 318, 1)}
-<path d="M-10 310Q130 280 300 314T600 306T810 310V430H-10Z" fill="${C.hill}" ${st}/>
-<path d="M-10 372Q180 344 420 376T810 372V430H-10Z" fill="${C.front}" ${st}/>
+<path d="M-10 308H0Q130 280 300 314T600 306Q710 302 800 308H810V430H-10Z" fill="${C.hill}" ${st}/>
+<path d="M-10 370H0Q180 344 420 376Q640 398 800 370H810V430H-10Z" fill="${C.front}" ${st}/>
 ${bamboo(236, 372, 180, C.bam, C.leaf)}${bamboo(262, 376, 128, C.bam, C.leaf2)}${bamboo(566, 366, 200, C.bam, C.leaf2)}${bamboo(594, 368, 140, C.bam, C.leaf)}
 ${sp(330, 392, 1)}${sp(430, 398, 1.25)}${sp(520, 388, .9)}${sp(120, 384, 1.1)}${sp(690, 384, 1.1)}
 </svg>`;
@@ -31,6 +31,7 @@ const BG = {
 Object.assign(BG, {
   rose: { far: '#E93A5F', farO: .8, mid: '#D01740', hl: '#F2708C', hill: '#B80F36', front: '#A00C2E', wall: '#FFE7DC', door: '#C75A5A', roof: '#8E0B2A', gold: '#FFCF5C', bam: '#F0637F', node: '#D93A5C', leaf: '#F58299', leaf2: '#FF9FB1' },
   jade: { far: '#0F8A66', farO: .8, mid: '#056A4D', hl: '#4DB893', hill: '#045A41', front: '#034A36', wall: '#F3FBEF', door: '#5FA98A', roof: '#033D2C', gold: '#FFCF5C', bam: '#2FA47D', node: '#147A59', leaf: '#59C39C', leaf2: '#7FDDB8' },
+  forest: { far: '#D5DEC0', farO: .85, mid: '#BFD0A8', hl: '#EEF3DD', hill: '#B3C795', front: '#9DB581', wall: '#FBF5E2', door: '#B98A62', roof: '#C98873', gold: '#E8C978', bam: '#94AD73', node: '#7D985F', leaf: '#8CA96B', leaf2: '#A9C186' },
   red: { far: '#D5483C', farO: .8, mid: '#B92E25', hl: '#EB7A6A', hill: '#A3241D', front: '#8F1C17', wall: '#FFF1DE', door: '#C96A4E', roof: '#7A1511', gold: '#FFD66B', bam: '#E0685A', node: '#C2453A', leaf: '#EE8A78', leaf2: '#F9A894' },
 });
 const inlineBG = (k) => scene(BG[k]).replace('<svg ', '<svg x="0" y="0" width="512" height="512" ').replace('viewBox="0 0 800 420"', 'viewBox="200 0 400 420"');
@@ -55,7 +56,12 @@ art('jindam_hanzitalk', 'icons/deongi.svg', '22 76 140 140', { hat: 'scholar', p
 art('jindam_hanzitalk_hsk4', 'icons/deongi.svg', '22 76 140 140', { hat: 'scholar', prop: 'brush', limbs: 'wave', mood: 'happy', ink: '#0B3B2C' });
 art('jindam_hanzi_study_for-students', 'assets/deongi.svg', '22 76 140 140', { hat: 'scholar', prop: 'brush', limbs: 'wave', mood: 'happy', ink: '#4A1712' });
 art('threekingdom_new_demo', 'icons/deongi.svg', '34 62 146 154', { hat: 'general', prop: 'flag', limbs: 'wave', ink: '#2A1D16' });
-art('jindam_forest_student_hsk3.0', 'assets/deongi.svg', '34 72 112 144', { hat: 'sprout', limbs: 'wave', mood: 'happy', ink: '#5E4630', sw: 2.6 });
+for (const g of ['jindam_forest_student_hsk3.0', 'hsk3.0wordgame_jindam']) {
+  art(g, 'assets/deongi.svg', '30 84 120 130', { hat: 'tiger', limbs: 'wave', mood: 'happy', ink: '#5E4630', sw: 2.6, body: '#D9B07C', light: '#F1D3A5', dark: '#BE9160', red: '#D3695B', gold: '#EBC568' });
+  art(g, 'assets/deongi-head.svg', '46 88 88 112', { hat: 'tiger', ink: '#5E4630', sw: 2.6, body: '#D9B07C', light: '#F1D3A5', dark: '#BE9160', red: '#D3695B', gold: '#EBC568' });
+  fs.writeFileSync(G(g, 'assets/deongi-bg.svg'), scene(BG.forest));
+  fs.writeFileSync(G(g, 'assets/deongi-lantern.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 190" fill="none"><path d="M40 0V46M40 126V146" stroke="#8a6a4a" stroke-width="2.500"/><ellipse cx="40" cy="86" rx="34" ry="34" fill="#D3695B" stroke="#7c4a3c" stroke-width="2.500"/><path d="M40 52C22 62 22 110 40 120C58 110 58 62 40 52M40 52V120" stroke="#a94f45" stroke-width="2"/><rect x="24" y="46" width="32" height="9" rx="3" fill="#EBC568" stroke="#7c4a3c" stroke-width="2"/><rect x="24" y="117" width="32" height="9" rx="3" fill="#EBC568" stroke="#7c4a3c" stroke-width="2"/><path d="M32 146V178M40 146V184M48 146V178" stroke="#D3695B" stroke-width="3" stroke-linecap="round"/><path d="M14 76Q18 64 26 60" stroke="#f0b3a4" stroke-width="4" stroke-linecap="round"/></svg>`);
+}
 fs.writeFileSync(G('jindam_hanzitalk', 'icons/deongi-bg.svg'), scene(BG.rose));
 fs.writeFileSync(G('jindam_hanzitalk_hsk4', 'icons/deongi-bg.svg'), scene(BG.jade));
 fs.writeFileSync(G('jindam_hanzi_study_for-students', 'assets/deongi-bg.svg'), scene(BG.red));

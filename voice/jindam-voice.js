@@ -9,6 +9,12 @@
   var me = document.currentScript && document.currentScript.src;
   var BASE = (me || 'https://jindam1799.github.io/JINDAM_CHINESE_JINAH/voice/jindam-voice.js').replace(/[^\/]*$/, '') + 'v2/';
   var SAMPLE = BASE.replace(/v2\/$/, 'sample/');
+  // 아이폰 홈 화면 앱: 맨 위 흐림 막기 (voice/ios-top.js)
+  if (navigator.standalone === true && !window.__iosTop) {
+    var top = document.createElement('script');
+    top.src = BASE.replace(/v2\/$/, 'ios-top.js');
+    document.head.append(top);
+  }
   var log = [];
   function note(m) {
     log.push(Math.round(performance.now()) + ' ' + m);

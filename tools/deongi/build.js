@@ -95,6 +95,15 @@ const ICON = {
     for (const n of ['icons/icon-maskable-512.png', 'assets/icon-maskable-512.png']) if (fs.existsSync(G(g, n))) await shot(ICON[k](0).replace('viewBox="0 0 512 512"', 'viewBox="-46 -46 604 604"').replace(/<g clip-path[^>]*>/, '<rect x="-46" y="-46" width="604" height="604" fill="url(#bg)"/><g>'), 512, G(g, n), false);
     await shot(ICON[k](), 192, path.resolve(__dirname, '../../icons', k + '.png'));
   }
+  // 덩어리 숲 2판: 숲 산수 앞의 호랑이 모자 덩이 + 큰 새싹 잎 (체험판은 아래에 이름표)
+  const leaf2 = `<g stroke="#2F5A3C" stroke-width="7" stroke-linejoin="round"><path d="M256 500C180 500 92 470 58 386C150 366 236 410 256 500Z" fill="#9BCB66"/><path d="M256 500C332 500 420 470 454 386C362 366 276 410 256 500Z" fill="#7FB653"/></g><path d="M244 482Q190 424 108 402M268 482Q322 424 404 402" stroke="#2F5A3C" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>`;
+  const forest = (free) => (r) => wrap('#F6EFC9', '#CFE0AE', inlineBG('forest') + `<text x="256" y="92" text-anchor="middle" font-family="Noto Sans CJK KR,Noto Sans KR,sans-serif" font-weight="900" font-size="74" letter-spacing="-2" fill="#2F5A3C" stroke="#FFFBEA" stroke-width="14" paint-order="stroke" stroke-linejoin="round">진담중국어</text>` + `<svg x="96" y="104" width="320" height="347" viewBox="30 84 120 130">${deongi({ style: 'flat', hat: 'tiger', limbs: 'up', mood: 'happy', ink: '#4A3423', sw: 3, body: '#DDAF75', light: '#F6D9A9', dark: '#BE9160', red: '#DC5B4E', gold: '#F2C14E' })}</svg>` + leaf2 + (free ? `<rect x="156" y="418" width="200" height="76" rx="38" fill="#E8733C" stroke="#FFFBEA" stroke-width="8"/><text x="256" y="473" text-anchor="middle" font-family="Noto Sans CJK KR,Noto Sans KR,sans-serif" font-weight="700" font-size="48" fill="#fff">체험판</text>` : ''), r);
+  for (const [g, free] of [['jindam_forest_student_hsk3.0', 0], ['hsk3.0wordgame_jindam', 1]]) {
+    const F = forest(free);
+    await shot(F(), 192, G(g, 'assets/app-icon-192.png')); await shot(F(), 512, G(g, 'assets/app-icon-512.png')); await shot(F(0), 180, G(g, 'assets/apple-touch-icon.png'), false);
+    await shot(F(0).replace('viewBox="0 0 512 512"', 'viewBox="-64 -64 640 640"').replace(/<g clip-path[^>]*>/, '<rect x="-64" y="-64" width="640" height="640" fill="url(#bg)"/><rect x="-64" y="440" width="640" height="140" fill="#9DB581"/><g>'), 512, G(g, 'assets/app-icon-maskable.png'), false);
+    if (!free) await shot(F(), 192, path.resolve(__dirname, '../../icons/forest.png'));
+  }
   const J = [['tetris', 'jindam_tetris_new', { 'icon/icon-192.png': 192, 'icon/icon-512.png': 512 }], ['puzzle', 'jindam_block_puzzle', { 'icons/icon-192.png': 192, 'icons/icon-512.png': 512, 'icons/favicon-32.png': 32 }], ['jump', 'jindam_jump', { 'icon-192.png': 192, 'icon-512.png': 512 }]];
   for (const [k, g, f] of J) { for (const n in f) await shot(ICON[k](), f[n], G(g, n)); await shot(ICON[k](k === 'jump' ? 112 : 112), 192, path.resolve(__dirname, '../../icons', k + '.png')); }
   await shot(ICON.puzzle(0), 180, G('jindam_block_puzzle', 'icons/apple-touch-icon.png'), false); await shot(ICON.jump(0), 180, G('jindam_jump', 'apple-touch-icon.png'), false);
